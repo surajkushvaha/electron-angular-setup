@@ -15,25 +15,23 @@ app.whenReady().then(() => {
         icon: '../../angular/browser/favicon.ico',
         title: 'Demo',
         webPreferences: {
-            allowRunningInsecureContent: (serve),
             nodeIntegration: false,
             contextIsolation: true,
             accessibleTitle: 'Crevan',
             devTools: true,
 
-            preload: path.join(__dirname, '..', 'preload.js'),
-            navigateOnDragDrop: true,
+            preload: path.join(import.meta.dirname, 'preload.cjs'),
             images: true,
             imageAnimationPolicy: 'animate',
         }
     });
     if (serve) {
         console.log('electron-reloader');
-        electronReloader(module);
+        electronReloader(import.meta);
         win.loadURL('http://localhost:4200');
     } else {
         console.log('load file');
-        win.loadFile(path.join(__dirname, "./angular/browser/index.html"));
+        win.loadFile(path.join(import.meta.dirname, "./angular/browser/index.html"));
     }
 
     win.on('closed', () => {
