@@ -1,17 +1,16 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "node20",
+    "target": "ES2023",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "rootDir": "src",
     "strict": true,
     "noImplicitAny": true,
     "sourceMap": false,
     "outDir": "dist",
     "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "baseUrl": ".",
-    "paths": {
-      "*": ["node_modules/*"]
-    }
+    "esModuleInterop": true
   },
-  "include": ["src/**/*"]
+  "include": ["src"]
 }

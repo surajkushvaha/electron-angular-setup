@@ -34,7 +34,7 @@ electron-angular-setup
  ├── angular/
  ├── src/
  │   ├── main.ts
- │   ├── preload.ts
+ │   ├── preload.cts
  ├── package.json
  ├── tsconfig.json
 ```
@@ -47,7 +47,8 @@ Create a `package.json` file in the root directory with the following content:
 {
   "name": "electron-angular-setup",
   "version": "1.0.0",
-  "description": "Demo Application using Angular and Electron",
+  "description": "The Demo Application using Angular Electron Template",
+  "type": "module",
   "main": "dist/main.js",
   "author": "Suraj Kushvaha",
   "license": "ISC",
@@ -55,27 +56,27 @@ Create a `package.json` file in the root directory with the following content:
     "postinstall": "electron-builder install-app-deps",
     "build": "tsc",
     "build:watch": "tsc -w",
-    "app:serve": "npm-run-all -p angular:serve build:watch electron:serve",
+    "app:serve": "npm-run-all -p angular:serve build:watch  electron:serve ",
     "angular:serve": "cd angular && ng serve",
-    "electron:serve": "electron ./dist/main.js --serve",
+    "electron:serve": " electron ./dist/main.js --serve",
     "start": "npm run build && electron ./dist/main.js",
-    "deploy": "npm run remove && cd angular && npm run build && cd .. && npm run build && electron-builder",
-    "remove": "rimraf -rf ./dist && rimraf -rf ./build",
+    "deploy": "npm run remove && cd angular && npm run build && cd.. && npm run build && electron-builder",
+    "remove": "rimraf ./dist ./build",
     "electron": "electron"
   },
   "devDependencies": {
-    "7zip-bin": "^5.2.0",
-    "electron": "^34.0.0",
-    "electron-builder": "^25.1.8",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.7.3"
+    "@types/node": "^24",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
-    "electron-reloader": "^1.2.3",
-    "npm-run-all": "^4.1.5",
-    "rimraf": "^6.0.1"
+    "electron-reloader": "^2.0.0",
+    "npm-run-all2": "^9.1.0",
+    "rimraf": "^6.1.7"
   },
   "build": {
+    "generateUpdatesFilesForAllChannels": true,
     "files": [
       "dist/**/*",
       "package.json"
@@ -88,21 +89,36 @@ Create a `package.json` file in the root directory with the following content:
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64", "ia32"]
+          "arch": [
+            "x64",
+            "ia32"
+          ]
         },
         "zip"
       ]
     },
     "mac": {
       "icon": "assets/images/icon.icns",
-      "target": ["zip", "dmg"],
-      "hardenedRuntime": true
+      "target": [
+        "zip",
+        "dmg"
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
     },
     "linux": {
-      "target": ["deb", "zip"],
+      "target": [
+        "deb",
+        "zip"
+      ],
       "category": "Utility",
       "icon": "assets/images/linux-icon.png"
     }
+  },
+  "overrides": {
+    "minimatch": "^11.0.30",
+    "semver": "^7.8.6",
+    "tar": "^8.2.3"
   }
 }
 ```
@@ -114,20 +130,19 @@ Add the following configuration to a `tsconfig.json` file in the root:
 ```json
 {
   "compilerOptions": {
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "node20",
+    "target": "ES2023",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "rootDir": "src",
     "strict": true,
     "noImplicitAny": true,
     "sourceMap": false,
     "outDir": "dist",
     "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "baseUrl": ".",
-    "paths": {
-      "*": ["node_modules/*"]
-    }
+    "esModuleInterop": true
   },
-  "include": ["src/**/*"]
+  "include": ["src"]
 }
 ```
 
@@ -138,7 +153,7 @@ Add the following configuration to a `tsconfig.json` file in the root:
 1. **Create the `src` Folder**  
    Inside the `src` folder, create the following files:  
 
-   - **`preload.ts`**  
+   - **`preload.cts`**  
      ```ts
      import { contextBridge, ipcRenderer } from 'electron';
 
@@ -164,16 +179,16 @@ Add the following configuration to a `tsconfig.json` file in the root:
              width: size.width,
              height: size.height,
              webPreferences: {
-                 preload: path.join(__dirname, 'preload.js'),
+                 preload: path.join(import.meta.dirname, 'preload.cjs'),
                  contextIsolation: true
              }
          });
 
          if (serve) {
-             electronReloader(module);
+             electronReloader(import.meta);
              win.loadURL('http://localhost:4200');
          } else {
-             win.loadFile(path.join(__dirname, 'angular/browser/index.html'));
+             win.loadFile(path.join(import.meta.dirname, 'angular/browser/index.html'));
          }
 
          win.on('closed', () => {
